@@ -49,8 +49,24 @@ function render() {
     img.alt = seen ? t.name+'先生の写真' : '';
     card.querySelector('.file-id').textContent = t.id;
     card.querySelector('.role').textContent = t.role;
-    card.querySelector('.name').textContent = t.name;
-    const suffix = document.createElement('small');suffix.textContent = '先生'; card.querySelector('.name').append(suffix);
+    const name = card.querySelector('.name');
+    const reading = t.reading?.split(' ');
+    if (reading) {
+      t.name.split(' ').forEach((part, i) => {
+        if (i) name.append(' ');
+        const ruby = document.createElement('ruby');
+        const rt = document.createElement('rt');
+        ruby.textContent = part;
+        rt.textContent = reading[i];
+        ruby.append(rt);
+        name.append(ruby);
+      });
+    } else {
+      name.textContent = t.name;
+    }
+    const suffix = document.createElement('small');
+    suffix.textContent = '先生';
+    name.append(suffix);
     card.querySelector('.state').textContent = seen?'発見済み':'未発見';
     return card;
   }));

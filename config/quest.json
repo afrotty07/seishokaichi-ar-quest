@@ -5,19 +5,10 @@
   "targetFile": "assets/targets/targets-four.mind",
   "teachers": [
     {
-      "id": "T01",
-      "targetIndex": 0,
-      "name": "田村 幹樹",
-      "role": "探究",
-      "image": "assets/markers/T01.jpg",
-      "video": "assets/videos/T01.mp4?v=20261126-sdr",
-      "profile": "https://seishokaichi.jp/teachers/1915/",
-      "source": "https://i0.wp.com/seishokaichi.jp/wp-content/uploads/2020/07/2O3A0637-1.jpg?fit=768%2C512&ssl=1"
-    },
-    {
       "id": "T02",
       "targetIndex": 1,
       "name": "織田澤 博樹",
+      "reading": "おたざわ ひろき",
       "role": "校長",
       "image": "assets/markers/T02.jpg",
       "video": "assets/videos/T02.mp4?v=20261126-sdr",
@@ -25,9 +16,21 @@
       "source": "https://i0.wp.com/seishokaichi.jp/wp-content/uploads/2020/08/2O3A0383-1.jpg?fit=768%2C512&ssl=1"
     },
     {
+      "id": "T01",
+      "targetIndex": 0,
+      "name": "田村 幹樹",
+      "reading": "たむら もとき",
+      "role": "探究",
+      "image": "assets/markers/T01.jpg",
+      "video": "assets/videos/T01.mp4?v=20261126-sdr",
+      "profile": "https://seishokaichi.jp/teachers/1915/",
+      "source": "https://i0.wp.com/seishokaichi.jp/wp-content/uploads/2020/07/2O3A0637-1.jpg?fit=768%2C512&ssl=1"
+    },
+    {
       "id": "T03",
       "targetIndex": 2,
       "name": "横井 麻衣子",
+      "reading": "よこい まいこ",
       "role": "司書・広報",
       "image": "assets/markers/T03.jpg",
       "video": "assets/videos/T03.mp4?v=20261125-text",
@@ -38,6 +41,7 @@
       "id": "T04",
       "targetIndex": 3,
       "name": "森川 真吾",
+      "reading": "もりかわ しんご",
       "role": "英語",
       "image": "assets/markers/T04.jpg",
       "video": "assets/videos/T04.mp4?v=20261125-text",
