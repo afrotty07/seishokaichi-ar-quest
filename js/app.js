@@ -28,7 +28,7 @@ dialog.addEventListener('close',()=>{if (active && ready && !document.hidden) pl
 dialog.addEventListener('click',e=>{if (e.target === dialog && (e.clientX<dialog.getBoundingClientRect().left || e.clientX>dialog.getBoundingClientRect().right)) close();});
 $('help').onclick = () => {
   const list = document.createElement('ol');
-  for (const text of ['プリントとえんぴつを用意しよう。探索をはじめたら、カメラの使用を許可してね。','立ち止まって先生の写真にカメラをかざそう。写真に動画が重なるよ。四つの角が画面からはみ出したら、少しうしろに下がろう。','先生の好きなものを聞いてプリントに書こう。5人分そろったら、番号順に文字を読んでスタッフに見せよう。']) {
+  for (const text of ['プリントとえんぴつを用意しよう。探索をはじめたら、カメラの使用を許可してね。','立ち止まって先生の写真にカメラをかざそう。写真に動画が重なるよ。四つの角が画面からはみ出したら、少しうしろに下がろう。','先生の好きなものを聞いてプリントに書こう。全員分がそろったら、番号順に文字を読んでスタッフに見せよう。']) {
     const li = document.createElement('li'); li.textContent = text; list.append(li);
   }
   modal('遊び方',list,button('わかった',close,true));
@@ -45,7 +45,8 @@ function render() {
     card.className = 'teacher'+(seen?' found':'');
     card.innerHTML = '<div class="portrait"><img><span class="file-id"></span></div><figcaption><span class="role"></span><div class="name"></div><span class="state"></span></figcaption>';
     const img = card.querySelector('img');
-    img.src = t.image; img.alt = t.name+'先生の写真';
+    img.src = seen ? t.image : 'assets/silhouettes/'+t.id+'.png';
+    img.alt = seen ? t.name+'先生の写真' : '';
     card.querySelector('.file-id').textContent = t.id;
     card.querySelector('.role').textContent = t.role;
     card.querySelector('.name').textContent = t.name;
