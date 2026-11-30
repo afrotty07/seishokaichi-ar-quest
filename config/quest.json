@@ -1,7 +1,7 @@
 {
   "questId": "teacher-secrets",
   "configVersion": 2,
-  "title": "先生たちのひみつを探れ！",
+  "title": "先生の「好き」を見つけよう！",
   "targetFile": "assets/targets/targets-four.mind",
   "teachers": [
     {
