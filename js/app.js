@@ -38,7 +38,7 @@ function render() {
   $('count').innerHTML = n+' <small>/ '+total+'</small>';
   document.querySelector('.scan-count').textContent = '発見した先生 '+n+' / '+total;
   $('complete').hidden = n !== total;
-  $('complete').textContent = total+'人全員発見！ プリントの謎を解こう！';
+  $('completeText').textContent = total+'人全員発見！ プリントの謎を解こう！';
   $('roster').replaceChildren(...config.teachers.map(t=>{
     const card = document.createElement('figure');
     const seen = progress.ids.has(t.id);
