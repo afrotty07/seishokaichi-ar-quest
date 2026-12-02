@@ -110,6 +110,38 @@ function showResult(message = '', solved = false) {
   $('libel').src = characterUrl(solved ? 'libel-03.png' : 'libel-01.png');
 }
 
+function showMissionClear(keyword) {
+  const dialog = $('mission-clear');
+  const letters = dialog.querySelector('.clear-keyword');
+  letters.setAttribute('aria-label', keyword);
+  letters.replaceChildren(...Array.from(keyword, (letter, index) => {
+    const tile = document.createElement('span');
+    tile.className = 'clear-letter';
+    tile.textContent = letter;
+    tile.setAttribute('aria-hidden', 'true');
+    tile.style.setProperty('--delay', (0.16 + index * 0.11) + 's');
+    return tile;
+  }));
+
+  const confetti = dialog.querySelector('.clear-confetti');
+  const colors = ['#ffd76f', '#91e8cc', '#ffac9f', '#c7acff', '#f7fff5'];
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    confetti.replaceChildren(...Array.from({length: 62}, (_, index) => {
+      const piece = document.createElement('i');
+      piece.style.setProperty('--left', ((index * 37) % 101) + '%');
+      piece.style.setProperty('--size', (5 + index % 7) + 'px');
+      piece.style.setProperty('--color', colors[index % colors.length]);
+      piece.style.setProperty('--corner', index % 3 ? '2px' : '50%');
+      piece.style.setProperty('--drift', ((index * 23) % 125 - 62) + 'px');
+      piece.style.setProperty('--spin', (index % 2 ? 540 : -540) + 'deg');
+      piece.style.setProperty('--delay', ((index * 13) % 20 / 20) + 's');
+      piece.style.setProperty('--duration', (1.65 + (index % 11) * 0.12) + 's');
+      return piece;
+    }));
+  }
+  if (!dialog.open) dialog.showModal();
+}
+
 function changed() {
   updateRows();
   showResult();
@@ -157,7 +189,8 @@ function bindControls(form) {
       extracted[order - 1] = Array.from(normalize(input.value))[position - 1];
     }
     if (entered === puzzle.keyword && entered === extracted.join('')) {
-      showResult('正解！ キーワードを見つけたね。', true);
+      showResult('正解！ ミッションクリア！', true);
+      showMissionClear(entered);
     } else {
       showResult('あと少し！ 先生たちの答えと、①から④の順番を見直してみよう。');
     }
@@ -167,6 +200,8 @@ function bindControls(form) {
     clearWorksheet();
     rows[0]?.input.focus();
   });
+  const clearDialog = $('mission-clear');
+  clearDialog.addEventListener('close', () => clearDialog.querySelector('.clear-confetti').replaceChildren());
   keywordInput.maxLength = 16;
   keywordInput.addEventListener('input', event => { if (!event.isComposing) changed(); });
   keywordInput.addEventListener('compositionend', changed);
@@ -181,7 +216,7 @@ async function readJson(url) {
 async function initialize() {
   try {
     const [templateResponse, data, config] = await Promise.all([
-      fetch(new URL('worksheet.html', import.meta.url)),
+      fetch(new URL('worksheet.html?v=mission-clear', import.meta.url)),
       readJson(new URL('puzzle.json', import.meta.url)),
       readJson(new URL('../config/quest.json', import.meta.url))
     ]);
