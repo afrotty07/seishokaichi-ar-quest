@@ -1,0 +1,190 @@
+const $ = id => document.getElementById(id);
+const form = $('puzzle-form');
+const keywordInput = $('keyword');
+const result = $('result');
+const marks = ['①', '②', '③', '④'];
+const storageKey = 'ar-quest:crossword:v1';
+const rows = [];
+let puzzle;
+
+function normalize(value) {
+  return value.normalize('NFKC').replace(/[ぁ-ゖ]/g, char =>
+    String.fromCharCode(char.charCodeAt(0) + 0x60)
+  ).replace(/\s/g, '');
+}
+
+function isKatakana(value) {
+  return /^[ァ-ヺー]+$/u.test(value);
+}
+
+function loadSaved() {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+function save() {
+  const answers = Object.fromEntries(rows.map(({id, input}) => [id, input.value]));
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({answers, keyword: keywordInput.value}));
+  } catch {
+    // The puzzle remains playable if storage is unavailable.
+  }
+}
+
+function addName(label, teacher) {
+  const readings = teacher.reading.split(' ');
+  teacher.name.split(' ').forEach((part, index) => {
+    if (index) label.append(' ');
+    const ruby = document.createElement('ruby');
+    const reading = document.createElement('rt');
+    ruby.textContent = part;
+    reading.textContent = readings[index];
+    ruby.append(reading);
+    label.append(ruby);
+  });
+}
+
+function makeRow(clue, teacher, index, saved) {
+  const card = document.createElement('div');
+  card.className = 'clue';
+  card.innerHTML = '<label><span class="number"></span><span class="name-label"></span></label><div class="cells" aria-hidden="true"></div><input type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next"><p class="clue-hint"></p>';
+  const input = card.querySelector('input');
+  input.id = 'answer-' + clue.id;
+  input.maxLength = 32;
+  input.placeholder = 'カタカナで' + clue.length + '文字';
+  if (typeof saved === 'string') input.value = saved;
+  const label = card.querySelector('label');
+  label.htmlFor = input.id;
+  card.querySelector('.number').textContent = '問題 ' + (index + 1);
+  const name = card.querySelector('.name-label');
+  addName(name, teacher);
+  const suffix = document.createElement('small');
+  suffix.textContent = ' 先生';
+  name.append(suffix);
+  const mark = marks[clue.order - 1];
+  const cells = [];
+  const grid = card.querySelector('.cells');
+  for (let i = 0; i < clue.length; i++) {
+    const cell = document.createElement('span');
+    const char = document.createElement('span');
+    cell.className = 'cell';
+    char.className = 'character';
+    if (i + 1 === clue.position) {
+      cell.classList.add('marked');
+      cell.dataset.mark = mark;
+    }
+    cell.append(char);
+    grid.append(cell);
+    cells.push(char);
+  }
+  grid.addEventListener('click', () => input.focus());
+  const hint = card.querySelector('.clue-hint');
+  hint.id = input.id + '-hint';
+  hint.textContent = clue.length + '文字 · ' + clue.position + '文字目が' + mark;
+  input.setAttribute('aria-describedby', hint.id);
+  $('clues').append(card);
+  const row = {...clue, input, cells, card};
+  rows.push(row);
+  input.addEventListener('input', event => { if (!event.isComposing) changed(); });
+  input.addEventListener('compositionend', changed);
+}
+
+function updateRows() {
+  let complete = 0;
+  for (const row of rows) {
+    const word = normalize(row.input.value);
+    const letters = Array.from(word);
+    row.cells.forEach((cell, i) => { cell.textContent = letters[i] ?? ''; });
+    const done = letters.length === row.length && isKatakana(word);
+    row.card.classList.toggle('done', done);
+    if (done) complete++;
+  }
+  $('progress').textContent = complete + ' / ' + rows.length + ' 入力';
+}
+
+function showResult(message = '', solved = false) {
+  result.textContent = message;
+  $('keyword-section').classList.toggle('solved', solved);
+  $('libel').src = solved ? '../assets/characters/libel-03.png' : '../assets/characters/libel-01.png';
+}
+
+function changed() {
+  updateRows();
+  showResult();
+  save();
+}
+
+form.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+  const row = rows.findIndex(({input}) => input === event.target);
+  if (row < 0) return;
+  event.preventDefault();
+  (rows[row + 1]?.input ?? keywordInput).focus();
+});
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!puzzle) return;
+  const incomplete = rows.find(({card}) => !card.classList.contains('done'));
+  if (incomplete) {
+    showResult('それぞれの答えを、マスの数に合わせて入れてね。');
+    incomplete.input.focus();
+    return;
+  }
+  const entered = normalize(keywordInput.value);
+  if (entered.length !== rows.length || !isKatakana(entered)) {
+    showResult('キーワードをカタカナで4文字入れてね。');
+    keywordInput.focus();
+    return;
+  }
+  const extracted = Array(rows.length);
+  for (const {input, position, order} of rows) {
+    extracted[order - 1] = Array.from(normalize(input.value))[position - 1];
+  }
+  if (entered === puzzle.keyword && entered === extracted.join('')) {
+    showResult('正解！ キーワードを見つけたね。', true);
+  } else {
+    showResult('あと少し！ 先生たちの答えと、①から④の順番を見直してみよう。');
+  }
+});
+form.addEventListener('reset', event => {
+  event.preventDefault();
+  for (const {input} of rows) input.value = '';
+  keywordInput.value = '';
+  changed();
+  rows[0]?.input.focus();
+});
+keywordInput.maxLength = 16;
+keywordInput.addEventListener('input', event => { if (!event.isComposing) changed(); });
+keywordInput.addEventListener('compositionend', changed);
+
+async function readJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Could not load ' + url);
+  return response.json();
+}
+
+async function initialize() {
+  try {
+    const [data, config] = await Promise.all([readJson('puzzle.json'), readJson('../config/quest.json')]);
+    const saved = loadSaved();
+    for (const [index, clue] of data.clues.entries()) {
+      const teacher = config.teachers.find(({id}) => id === clue.id);
+      makeRow(clue, teacher, index, saved.answers?.[clue.id]);
+    }
+    puzzle = data;
+    if (typeof saved.keyword === 'string') keywordInput.value = saved.keyword;
+    updateRows();
+    $('load-status').hidden = true;
+    $('progress').hidden = false;
+    $('keyword-section').hidden = false;
+    $('reset-row').hidden = false;
+  } catch {
+    $('load-status').textContent = '問題を読み込めませんでした。ページを再読み込みしてね。';
+  }
+}
+
+initialize();

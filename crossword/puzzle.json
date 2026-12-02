@@ -1,0 +1,29 @@
+{
+  "clues": [
+    {
+      "id": "T02",
+      "length": 5,
+      "position": 4,
+      "order": 4
+    },
+    {
+      "id": "T01",
+      "length": 3,
+      "position": 1,
+      "order": 1
+    },
+    {
+      "id": "T03",
+      "length": 3,
+      "position": 1,
+      "order": 3
+    },
+    {
+      "id": "T04",
+      "length": 4,
+      "position": 2,
+      "order": 2
+    }
+  ],
+  "keyword": "エーアイ"
+}
