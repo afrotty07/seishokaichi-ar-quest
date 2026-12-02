@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#faf9f3">
 <title>AR QUEST | 先生の「好き」を見つけよう！</title>
 <link rel="icon" href="assets/compass.svg"><link rel="stylesheet" href="css/style.css?v=teacher-readings">
+<link rel="stylesheet" href="crossword/crossword.css?v=inline-worksheet">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -29,7 +30,7 @@
 <div class="hero-copy">
 <div class="mission"><svg><use href="#flag"/></svg>今回のミッション</div>
 <h1>先生の<span>「好き」</span>を<br>見つけよう！</h1>
-<p>先生の写真にカメラをかざそう。<br>動画にかくれたヒントを集めて、プリントの謎を解こう！</p>
+<p>先生の写真にカメラをかざそう。<br>動画からヒントを集めて、ページの下の謎解きに挑戦しよう！</p>
 <button class="primary" id="start" disabled><svg><use href="#camera"/></svg><span>カメラで探索をはじめる</span><svg><use href="#arrow"/></svg></button>
 <div class="startnote"><svg><use href="#clock"/></svg> 約10分 <i></i> カメラの使用を許可してね</div>
 </div></div></section>
@@ -41,16 +42,21 @@
 <section class="notebook" aria-labelledby="booktitle"><div class="notebook-head"><h2 id="booktitle"><span class="section-icon"><svg><use href="#book"/></svg></span>先生の発見手帳</h2><div class="countbox"><svg><use href="#users"/></svg><span>発見した先生</span><strong id="count">0 <small>/ 4</small></strong></div></div>
 <div id="complete" role="status" hidden>
   <img src="assets/characters/booklin-03.png" alt="" width="883" height="879" loading="lazy">
-  <span id="completeText">4人全員発見！ プリントの謎を解こう！</span>
+  <span id="completeText">4人全員発見！</span>
   <img src="assets/characters/libel-03.png" alt="" width="1468" height="1454" loading="lazy">
+  <a id="puzzleJump" class="puzzle-jump" href="#crossword">ことばの謎解きへ ↓</a>
 </div>
 <div id="roster" class="roster"></div></section>
 <aside class="hint">
 <img class="hint-libel" src="assets/characters/libel-01.png" alt="" width="1305" height="1454" loading="lazy">
 <div><strong>リベルの探索ヒント</strong><p>写真はどの順番で探してもOK！ 見つけた先生の動画は、何度でも見られるよ。</p></div></aside>
 <p id="notice" role="status" hidden></p>
+<section id="crossword" class="word-puzzle embedded-puzzle" aria-label="ことばの謎解き">
+  <p class="puzzle-loading" role="status">問題を読み込んでいます…</p>
+</section>
 </main>
 <footer><span><svg><use href="#compass"/></svg> AR QUEST</span><button id="staff"><svg><use href="#gear"/></svg>スタッフ用</button></footer>
 <dialog id="dialog" aria-labelledby="dlgTitle"><div class="dialog-head"><h2 id="dlgTitle"></h2><button id="closeModal" aria-label="閉じる">×</button></div><div id="dlgBody"></div></dialog>
-<script type="module" src="js/app.js?v=teacher-readings"></script>
+<script type="module" src="js/app.js?v=inline-worksheet"></script>
+<script type="module" src="crossword/crossword.js?v=inline-worksheet"></script>
 </body></html>

@@ -1,0 +1,32 @@
+<header class="puzzle-intro">
+  <div>
+    <h2 id="crossword-title">ことばの謎解き</h2>
+    <p>AR探索で見つけた、先生たちの好きなものを入力しよう。<br class="wide"> まる数字のマスに入った文字を①から④の順に読むと、キーワードになるよ。</p>
+  </div>
+  <img data-character="booklin-02.png" width="883" height="879" alt="">
+</header>
+<form id="puzzle-form" novalidate>
+  <section class="clue-section" aria-labelledby="clue-title">
+    <div class="section-heading">
+      <h3 id="clue-title">先生たちの好きなもの</h3>
+      <output id="progress" aria-label="入力した問題の数" hidden></output>
+    </div>
+    <div id="clues" class="clue-grid"></div>
+    <p id="load-status" role="status">問題を読み込んでいます…</p>
+  </section>
+  <section id="keyword-section" class="keyword-panel" aria-labelledby="keyword-title" hidden>
+    <div>
+      <h3 id="keyword-title"><label for="keyword">キーワード</label></h3>
+      <p id="keyword-hint">①から④の文字を順番につなげて入力しよう。</p>
+      <div class="keyword-controls">
+        <input id="keyword" type="text" placeholder="カタカナで4文字" aria-describedby="keyword-hint" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">
+        <button class="primary" type="submit">答え合わせ</button>
+      </div>
+      <p id="result" role="status"></p>
+    </div>
+    <img id="libel" data-character="libel-01.png" alt="" width="1305" height="1454">
+  </section>
+  <div id="reset-row" class="reset-row" hidden>
+    <button class="smallbtn reset" type="reset">入力を消す</button>
+  </div>
+</form>

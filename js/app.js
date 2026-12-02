@@ -28,7 +28,7 @@ dialog.addEventListener('close',()=>{if (active && ready && !document.hidden) pl
 dialog.addEventListener('click',e=>{if (e.target === dialog && (e.clientX<dialog.getBoundingClientRect().left || e.clientX>dialog.getBoundingClientRect().right)) close();});
 $('help').onclick = () => {
   const list = document.createElement('ol');
-  for (const text of ['プリントとえんぴつを用意しよう。探索をはじめたら、カメラの使用を許可してね。','立ち止まって先生の写真にカメラをかざそう。写真に動画が重なるよ。四つの角が画面からはみ出したら、少しうしろに下がろう。','先生の好きなものを聞いてプリントに書こう。全員分がそろったら、番号順に文字を読んでスタッフに見せよう。']) {
+  for (const text of ['プリントとえんぴつを用意しよう。探索をはじめたら、カメラの使用を許可してね。','立ち止まって先生の写真にカメラをかざそう。写真に動画が重なるよ。四つの角が画面からはみ出したら、少しうしろに下がろう。','先生の好きなものを聞いて、ページの下の謎解きに入力しよう。プリントに書いて解くこともできるよ。']) {
     const li = document.createElement('li'); li.textContent = text; list.append(li);
   }
   modal('遊び方',list,button('わかった',close,true));
@@ -38,7 +38,7 @@ function render() {
   $('count').innerHTML = n+' <small>/ '+total+'</small>';
   document.querySelector('.scan-count').textContent = '発見した先生 '+n+' / '+total;
   $('complete').hidden = n !== total;
-  $('completeText').textContent = total+'人全員発見！ プリントの謎を解こう！';
+  $('completeText').textContent = total+'人全員発見！';
   $('roster').replaceChildren(...config.teachers.map(t=>{
     const card = document.createElement('figure');
     const seen = progress.ids.has(t.id);
@@ -177,11 +177,13 @@ async function start() {
   $('surface').append(frame);
 }
 function reset() {
-  stopCamera(); player.reset(); progress.reset(); interacted = false; render(); leave();
+  stopCamera(); player.reset(); progress.reset();
+  if (!demo) $('crossword').dispatchEvent(new Event('questreset'));
+  interacted = false; render(); leave();
   if (dialog.open) close();
 }
 function confirmReset(after) {
-  modal('発見の記録を消しますか？',message('この端末の、このクエストの記録を消して、0人からはじめます。'),
+  modal('発見の記録を消しますか？',message(demo ? 'この端末のデモの記録を消して、0人からはじめます。' : 'この端末の発見の記録と謎解きの入力を消して、0人からはじめます。'),
     button('記録を消す',()=>{ reset(); after?.(); },true),button('キャンセル',close));
 }
 $('start').onclick = () => {
@@ -191,6 +193,7 @@ $('start').onclick = () => {
   } else start();
 };
 $('back').onclick = leave;
+$('puzzleJump').onclick = () => { if (inQuest) leave(); };
 $('retry').onclick = start;
 $('play').onclick = playActive;
 $('staff').disabled = true;

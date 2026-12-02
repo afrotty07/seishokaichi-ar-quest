@@ -1,11 +1,10 @@
-const $ = id => document.getElementById(id);
-const form = $('puzzle-form');
-const keywordInput = $('keyword');
-const result = $('result');
+const root = document.getElementById('crossword');
+const $ = id => root.querySelector('#' + id);
+const characterUrl = name => new URL('../assets/characters/' + name, import.meta.url);
 const marks = ['①', '②', '③', '④'];
 const storageKey = 'ar-quest:crossword:v1';
 const rows = [];
-let puzzle;
+let puzzle, keywordInput, result;
 
 function normalize(value) {
   return value.normalize('NFKC').replace(/[ぁ-ゖ]/g, char =>
@@ -108,7 +107,7 @@ function updateRows() {
 function showResult(message = '', solved = false) {
   result.textContent = message;
   $('keyword-section').classList.toggle('solved', solved);
-  $('libel').src = solved ? '../assets/characters/libel-03.png' : '../assets/characters/libel-01.png';
+  $('libel').src = characterUrl(solved ? 'libel-03.png' : 'libel-01.png');
 }
 
 function changed() {
@@ -117,49 +116,61 @@ function changed() {
   save();
 }
 
-form.addEventListener('keydown', event => {
-  if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
-  const row = rows.findIndex(({input}) => input === event.target);
-  if (row < 0) return;
-  event.preventDefault();
-  (rows[row + 1]?.input ?? keywordInput).focus();
-});
-
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  if (!puzzle) return;
-  const incomplete = rows.find(({card}) => !card.classList.contains('done'));
-  if (incomplete) {
-    showResult('それぞれの答えを、マスの数に合わせて入れてね。');
-    incomplete.input.focus();
+function clearWorksheet() {
+  if (!keywordInput) {
+    try { localStorage.removeItem(storageKey); } catch {}
     return;
   }
-  const entered = normalize(keywordInput.value);
-  if (entered.length !== rows.length || !isKatakana(entered)) {
-    showResult('キーワードをカタカナで4文字入れてね。');
-    keywordInput.focus();
-    return;
-  }
-  const extracted = Array(rows.length);
-  for (const {input, position, order} of rows) {
-    extracted[order - 1] = Array.from(normalize(input.value))[position - 1];
-  }
-  if (entered === puzzle.keyword && entered === extracted.join('')) {
-    showResult('正解！ キーワードを見つけたね。', true);
-  } else {
-    showResult('あと少し！ 先生たちの答えと、①から④の順番を見直してみよう。');
-  }
-});
-form.addEventListener('reset', event => {
-  event.preventDefault();
   for (const {input} of rows) input.value = '';
   keywordInput.value = '';
   changed();
-  rows[0]?.input.focus();
-});
-keywordInput.maxLength = 16;
-keywordInput.addEventListener('input', event => { if (!event.isComposing) changed(); });
-keywordInput.addEventListener('compositionend', changed);
+}
+
+root.addEventListener('questreset', clearWorksheet);
+
+function bindControls(form) {
+  form.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+    const row = rows.findIndex(({input}) => input === event.target);
+    if (row < 0) return;
+    event.preventDefault();
+    (rows[row + 1]?.input ?? keywordInput).focus();
+  });
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!puzzle) return;
+    const incomplete = rows.find(({card}) => !card.classList.contains('done'));
+    if (incomplete) {
+      showResult('それぞれの答えを、マスの数に合わせて入れてね。');
+      incomplete.input.focus();
+      return;
+    }
+    const entered = normalize(keywordInput.value);
+    if (entered.length !== rows.length || !isKatakana(entered)) {
+      showResult('キーワードをカタカナで4文字入れてね。');
+      keywordInput.focus();
+      return;
+    }
+    const extracted = Array(rows.length);
+    for (const {input, position, order} of rows) {
+      extracted[order - 1] = Array.from(normalize(input.value))[position - 1];
+    }
+    if (entered === puzzle.keyword && entered === extracted.join('')) {
+      showResult('正解！ キーワードを見つけたね。', true);
+    } else {
+      showResult('あと少し！ 先生たちの答えと、①から④の順番を見直してみよう。');
+    }
+  });
+  form.addEventListener('reset', event => {
+    event.preventDefault();
+    clearWorksheet();
+    rows[0]?.input.focus();
+  });
+  keywordInput.maxLength = 16;
+  keywordInput.addEventListener('input', event => { if (!event.isComposing) changed(); });
+  keywordInput.addEventListener('compositionend', changed);
+}
 
 async function readJson(url) {
   const response = await fetch(url);
@@ -169,7 +180,28 @@ async function readJson(url) {
 
 async function initialize() {
   try {
-    const [data, config] = await Promise.all([readJson('puzzle.json'), readJson('../config/quest.json')]);
+    const [templateResponse, data, config] = await Promise.all([
+      fetch(new URL('worksheet.html', import.meta.url)),
+      readJson(new URL('puzzle.json', import.meta.url)),
+      readJson(new URL('../config/quest.json', import.meta.url))
+    ]);
+    if (!templateResponse.ok) throw new Error('Could not load the worksheet');
+    const template = document.createElement('template');
+    template.innerHTML = await templateResponse.text();
+    template.content.querySelectorAll('[data-character]').forEach(img => {
+      img.src = characterUrl(img.dataset.character);
+    });
+    if (document.body.classList.contains('crossword')) {
+      const sectionTitle = template.content.querySelector('#crossword-title');
+      const pageTitle = document.createElement('h1');
+      pageTitle.id = sectionTitle.id;
+      pageTitle.textContent = sectionTitle.textContent;
+      sectionTitle.replaceWith(pageTitle);
+    }
+    root.replaceChildren(template.content);
+    keywordInput = $('keyword');
+    result = $('result');
+    bindControls($('puzzle-form'));
     const saved = loadSaved();
     for (const [index, clue] of data.clues.entries()) {
       const teacher = config.teachers.find(({id}) => id === clue.id);
@@ -183,7 +215,10 @@ async function initialize() {
     $('keyword-section').hidden = false;
     $('reset-row').hidden = false;
   } catch {
-    $('load-status').textContent = '問題を読み込めませんでした。ページを再読み込みしてね。';
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    status.textContent = '問題を読み込めませんでした。ページを再読み込みしてね。';
+    root.replaceChildren(status);
   }
 }
 
